@@ -127,6 +127,13 @@ offline with fakes.
 
 Full architecture document → [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+### Design decisions
+
+- **Zero dependencies** — Node's built-in `http` server, `node:test` runner, JSON-file store. No Express, no test framework, no database driver. The entire app fits in 8 files and runs with `npm start` alone.
+- **Local-first transcription** — the server shells out to your own Whisper CLI (whisper.cpp, whisper-ctranslate2, or openai-whisper). Nothing is uploaded anywhere; your audio stays on your machine.
+- **Injectable external effects** — Whisper binary, translate endpoint, and store file are injectable everywhere. The test suite runs fully offline with fakes (no real Whisper binary, no real LibreTranslate server).
+- **Offline translation fallback** — with `SUBTITLEFORGE_TRANSLATE_URL` set, cues are translated via your local LibreTranslate endpoint; otherwise an offline phrase table translates common words (en/es/fr/de/hi). Timings are always kept.
+
 <h3 align="center">Built with Euron Code</h3>
 
 <p align="center">This repository was built with <b><a href="https://euron.one/code-agent">Euron Code</a></b>, the terminal coding agent for Euron students — from the people who build these platforms. If you like how this repository is built, come and see what we build with it.</p>
