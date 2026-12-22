@@ -102,7 +102,7 @@ in place and flips `status` to `translated`; export flips it to `exported`.
 
 ## Testing strategy
 
-`npm test` → `node --test test/*.test.js` (**47 tests**), no dependencies and
+`npm test` → `node --test test/*.test.js` (**52 tests**), no dependencies and
 **no network**: the Whisper adapter is driven by a fake `run`/`which`, the
 translation module by a fake `fetchImpl`, and API tests bind an ephemeral port
 with an injected temp-file store.

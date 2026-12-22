@@ -44,6 +44,98 @@ test("parseSubtitles: parses WebVTT (skips WEBVTT header)", () => {
   assert.strictEqual(cues[1].text, "Second line");
 });
 
+test("parseSubtitles: parses WebVTT cues without hours (MM:SS)", () => {
+  const raw = `WEBVTT
+
+00:01.000 --> 00:04.000 align:start
+Hello there
+
+01:02.500 --> 01:05.000
+Second line
+`;
+  const cues = parseSubtitles(raw);
+  assert.strictEqual(cues.length, 2);
+  assert.strictEqual(cues[0].start, 1);
+  assert.strictEqual(cues[0].end, 4);
+  assert.strictEqual(cues[0].text, "Hello there");
+  assert.strictEqual(cues[1].start, 62.5);
+  assert.strictEqual(cues[1].end, 65);
+});
+
+test("parseSubtitles: parses SRT cues without hours (MM:SS)", () => {
+  const raw = `1
+00:01,000 --> 00:04,000
+Hello there
+
+2
+01:02,500 --> 01:05,000
+Second line
+`;
+  const cues = parseSubtitles(raw);
+  assert.strictEqual(cues.length, 2);
+  assert.strictEqual(cues[0].start, 1);
+  assert.strictEqual(cues[0].end, 4);
+  assert.strictEqual(cues[1].start, 62.5);
+  assert.strictEqual(cues[1].end, 65);
+});
+
+test("parseSubtitles: hour-less start with hours on the end", () => {
+  const raw = `WEBVTT
+
+00:59.000 --> 01:00:04.000
+Crossing into the next hour
+
+1:02,000 --> 1:03:05,000
+SRT-style, mixed widths
+`;
+  const cues = parseSubtitles(raw);
+  assert.strictEqual(cues.length, 2);
+  assert.strictEqual(cues[0].start, 59);
+  assert.strictEqual(cues[0].end, 3604);
+  assert.strictEqual(cues[1].start, 62);
+  assert.strictEqual(cues[1].end, 3785);
+});
+
+test("parseSubtitles: keeps hour-less cues mixed with hour cues", () => {
+  const raw = `WEBVTT
+
+00:01.000 --> 00:04.000
+Short timestamp
+
+00:00:05.500 --> 00:00:08.000
+Long timestamp
+
+01:00.000 --> 01:03.000
+Another short one
+`;
+  const cues = parseSubtitles(raw);
+  assert.strictEqual(cues.length, 3);
+  assert.deepStrictEqual(cues.map((c) => c.text), ["Short timestamp", "Long timestamp", "Another short one"]);
+  assert.strictEqual(cues[1].start, 5.5);
+  assert.strictEqual(cues[2].start, 60);
+});
+
+test("parseSubtitles: parses three-digit hours (100:00:01.000)", () => {
+  const vtt = `WEBVTT
+
+100:00:01.000 --> 100:00:04.000
+Long recording
+`;
+  const cues = parseSubtitles(vtt);
+  assert.strictEqual(cues.length, 1);
+  assert.strictEqual(cues[0].start, 360001);
+  assert.strictEqual(cues[0].end, 360004);
+
+  const srt = `1
+100:00:01,000 --> 100:00:04,000
+Long recording
+`;
+  const srtCues = parseSubtitles(srt);
+  assert.strictEqual(srtCues.length, 1);
+  assert.strictEqual(srtCues[0].start, 360001);
+  assert.strictEqual(srtCues[0].end, 360004);
+});
+
 test("parseSubtitles: empty/garbage input gives no cues", () => {
   assert.deepStrictEqual(parseSubtitles(""), []);
   assert.deepStrictEqual(parseSubtitles("   "), []);
