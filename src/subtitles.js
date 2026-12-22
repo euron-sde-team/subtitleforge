@@ -27,11 +27,22 @@ function formatVttTime(sec) {
   return `${p(h)}:${p(m)}:${p(s)}.${p(milli, 3)}`;
 }
 
-const TIME_RE = /(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/;
+// One timestamp: "HH:MM:SS,mmm" / "HH:MM:SS.mmm" or hour-less "MM:SS,mmm" /
+// "MM:SS.mmm". Hours may have any number of digits (100:00:01.000 for long
+// recordings). Each side of "-->" is matched independently, so a cue may mix
+// hour-less and hour forms.
+const TIMESTAMP = String.raw`(\d+):(\d{2})(?::(\d{2}))?[,.](\d{1,3})`;
+const TIME_RE = new RegExp(`${TIMESTAMP}\\s*-->\\s*${TIMESTAMP}`);
 
-/** "HH:MM:SS,mmm" or "HH:MM:SS.mmm" (or MM:SS) -> seconds */
-function toSeconds(h, m, s, frac) {
-  return Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(frac.padEnd(3, "0")) / 1000;
+/** Seconds for the timestamp whose capture groups start at `offset` in `m`. */
+function tsSeconds(m, offset) {
+  const first = Number(m[offset]);
+  const second = Number(m[offset + 1]);
+  const hasHours = m[offset + 2] !== undefined;
+  const h = hasHours ? first : 0;
+  const min = hasHours ? second : first;
+  const sec = hasHours ? Number(m[offset + 2]) : second;
+  return h * 3600 + min * 60 + sec + Number(m[offset + 3].padEnd(3, "0")) / 1000;
 }
 
 /** Parse SRT or VTT text into cues: [{start, end, text}] */
@@ -47,8 +58,8 @@ function parseSubtitles(raw) {
     if (timeIdx === -1) continue; // header ("WEBVTT...") or junk
     const m = lines[timeIdx].match(TIME_RE);
     if (!m) continue;
-    const start = toSeconds(m[1], m[2], m[3], m[4]);
-    const end = toSeconds(m[5], m[6], m[7], m[8]);
+    const start = tsSeconds(m, 1);
+    const end = tsSeconds(m, 5);
     const body = lines.slice(timeIdx + 1).join("\n").trim();
     if (!body) continue;
     cues.push({ start, end, text: body });

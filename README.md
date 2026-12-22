@@ -7,7 +7,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-0e7490?style=flat"></a>
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18+-339933?style=flat&logo=nodedotjs&logoColor=white">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-zero-2ea44f?style=flat">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-47_passing-34d399?style=flat">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-52_passing-34d399?style=flat">
   <br>
   <a href="https://github.com/euron-sde-team/subtitleforge/stargazers"><img alt="Star this repo" src="https://img.shields.io/github/stars/euron-sde-team/subtitleforge?style=social&label=Star%20this%20repo"></a>
   <a href="https://github.com/euron-sde-team/subtitleforge/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/euron-sde-team/subtitleforge?style=flat&color=6d28d9"></a>
@@ -105,7 +105,7 @@ PORT is configurable: `PORT=8080 npm start`.
 ## 🧪 Tests
 
 ```bash
-npm test              # 47 unit tests (node --test), no dependencies, no network
+npm test              # 52 unit tests (node --test), no dependencies, no network
 node test/e2e.mjs     # CDP-driven E2E click-through (requires Chrome for Testing)
 ```
 
